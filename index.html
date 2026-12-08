@@ -393,33 +393,33 @@ const SMS=['小橘猫：\n你喝水了吗？喵。','小橘猫：\n我刚睡醒�
 const EMPTYNO=['这个号码是空号喵。\n看看通话簿吧。','嘟——您拨打的号码不存在，要不要试试 520？','空号啦～是不是少按了一个数字？','电话那头只有风声……换个号码试试吧。','没有人接听呢。通话簿里有可爱的朋友哦。','这个号码被小猫抓坏啦，请检查后再拨。','喵？打错啦。再试一次吧。','号码好像迷路了，看看通话簿吧。'];
 const TUNE=[[784,988,1175,988,1319],[1047,880,698,880,1047,1397],[659,659,988,880,740,988]];
 const BOOK={'520':['小橘猫',['喵呜～我也最喜欢你啦！','呼噜呼噜……我在你腿边打呼呢。','你打来我好开心，尾巴都摇起来了！','喵？是你呀！我正想你呢。','我刚吃完小鱼干，现在心情特别好～','今天也要抱抱哦，隔着电话也算！','你的声音真好听，再说一句嘛。','我在窗边等你好久啦，终于打来了。','喵～我给你留了最软的垫子。','不管你什么时候打来，我都接。']],'666':['晚风',['你超棒的。呼——给你吹一阵凉快的风。','呼——今天的烦恼，我替你带走一点点。','慢慢来，我陪你一起吹吹风。','我刚路过一片花田，给你带来了香味。','你已经走了很远，歇一歇吧。','呼～把窗户打开，我就进来啦。','别急，云也是慢慢飘的。','我把你的叹气，吹成了小小的云。','你看，天快亮了，坏事会过去的。','今晚我会轻轻地吹，让你睡个好觉。']],'888':['好运热线',['叮！今日好运已送达，请签收 ✿','恭喜！你被今日小确幸选中了。','叮咚～为你预留的好运正在派送中。','您的好运额度已充值，请放心使用。','提醒：今天可能会遇到一件让你微笑的小事。','好运热线祝你：想吃的都有，想见的都见。','您的账户新增：一次不用排队的好运。','本线路温馨提示：今天适合做喜欢的事。','恭喜获得：一杯刚好温度的热饮。','叮！好运已加速，请注意查收惊喜。']],'1314':['未来的你',['谢谢你当时没有放过那些小小的快乐。','我很好，你也会很好的，放心。','你现在担心的事，后来都变成了故事。','我想告诉你：你做出的那些选择，都有它的意义。','别害怕，我们一起走到了这里。','记得多笑一点，我现在笑起来很好看。','你比你想象的更温柔，也更坚强。','有很多好事在路上了，真的。','谢谢你一直没有放弃。','很久以后我还会记得今天的你。']]};
-let tn=0,si=0,dial='',timer=0,game=null,T=null,tcv,quit;
+let tn=0,si=0,dial='',timer=0,game=null,T=null,tcv,quit,menu=false;
 const scr=$('scr'),pad=mk('<canvas width="100" height="80" style="width:100%;height:170px;object-fit:contain;image-rendering:pixelated;background:#dff3d8;border:3px solid #4b2f45;border-radius:8px" hidden></canvas>');
 scr.after(pad);const pg2=pad.getContext('2d');
-function stop(){if(quit)quit();clearTimeout(timer);clearInterval(game&&game.id);game=null;pad.hidden=true;scr.hidden=false}
+function stop(){menu=false;if(quit)quit();clearTimeout(timer);clearInterval(game&&game.id);game=null;pad.hidden=true;scr.hidden=false}
 function say2(t){scr.textContent=t}
 function open(o){$('ph').classList.toggle('shut',!o);$('flip').textContent=o?'合上翻盖':'打开翻盖';noise(.04,.4,3000);if(!o){stop();dial=''}}
-function home(){stop();dial='';say2('♡ 通话簿 ♡\n520 小橘猫\n666 晚风\n888 好运热线\n1314 未来的你\n\n按号码，再按“拨打”')}
+function home(){stop();dial='';say2('♡ 通话簿 ♡\n520 小橘猫\n666 晚风\n888 好运热线\n1314 未来的你\n\n按号码，再按“拨打”\n🎮 点下方“小游戏”玩游戏')}
 function typing(){say2(dial?'号码：\n'+dial:'号码已清空。')}
 function call(){ac();open(true);stop();const n=dial;if(!n){say2('先按几个数字吧。');return}dial='';say2('正在呼叫 '+n+'\n嘟……嘟……');[0,700].forEach(d=>setTimeout(()=>tone(440,.4,.1),d));
-timer=setTimeout(()=>{const p=BOOK[n];say2(p?'☎ '+p[0]+'\n\n'+pickR(p[1],n):pickR(EMPTYNO,'e'));tone(p?1175:220,.25,.1,'square')},1600)}
+timer=setTimeout(()=>{const p=lockd(n)||BOOK[n];say2(p?'☎ '+p[0]+'\n\n'+pickR(p[1],n):pickR(EMPTYNO,'e'));tone(p?1175:220,.25,.1,'square')},1600)}
 function play(){TUNE[tn].forEach((f,i)=>setTimeout(()=>tone(f,.16,.09,'square'),i*150))}
-function sms(){ac();open(true);stop();dial='';say2('✉ 新短信\n\n'+pickR(SMS,'s'));play()}
+function sms(){ac();open(true);stop();dial='';say2('✉ 新短信\n\n'+nextSms());play()}
 function start(){ac();open(true);stop();dial='';scr.hidden=true;pad.hidden=false;
 const G=game={s:[[5,4],[4,4],[3,4]],d:[1,0],next:[1,0],f:[14,8],n:0,over:false};
 const draw2=()=>{pg2.clearRect(0,0,100,80);pg2.fillStyle='#ff6fa8';pg2.fillRect(G.f[0]*5,G.f[1]*5,5,5);G.s.forEach((p,i)=>{pg2.fillStyle=i?'#3f6b45':'#e8913c';pg2.fillRect(p[0]*5,p[1]*5,4,4)});pg2.fillStyle='#27402a';pg2.font='12px Pix';pg2.fillText('鱼干 '+G.n,2,11);if(G.over){pg2.textAlign='center';pg2.fillText('撞到啦！按5重来',50,42);pg2.textAlign='left'}};
 G.id=setInterval(()=>{if(mode!==4)return;G.d=G.next;const h=[G.s[0][0]+G.d[0],G.s[0][1]+G.d[1]],eat=h[0]===G.f[0]&&h[1]===G.f[1];
 if(h[0]<0||h[1]<0||h[0]>19||h[1]>15||G.s.slice(0,eat?undefined:-1).some(p=>p[0]===h[0]&&p[1]===h[1])){G.over=true;clearInterval(G.id);tone(180,.4,.12,'square',70);draw2();return}
 G.s.unshift(h);if(eat){G.n++;tone(1320,.1,.09,'square');do{G.f=[Math.random()*20|0,Math.random()*16|0]}while(G.s.some(p=>p[0]===G.f[0]&&p[1]===G.f[1]))}else G.s.pop();draw2()},260);draw2()}
-function press(k){ac();tone(600+'123456789*0#'.indexOf(k)*70,.1,.08,'square');open(true);if(T){tkey(k);return}
-if(game){const d={'2':[0,-1],'8':[0,1],'4':[-1,0],'6':[1,0]}[k];if(d&&(d[0]!==-game.d[0]||d[1]!==-game.d[1]))game.next=d;if(k==='5'&&game.over)start();return}
+function press(k){ac();tone(600+'123456789*0#'.indexOf(k)*70,.1,.08,'square');open(true);if(menu){const g={'1':start,'2':tetris,'3':fish,'4':stars}[k];if(g){menu=false;g()}return}if(T){tkey(k);return}
+if(game){if(game.key){game.key(k);return}const d={'2':[0,-1],'8':[0,1],'4':[-1,0],'6':[1,0]}[k];if(d&&(d[0]!==-game.d[0]||d[1]!==-game.d[1]))game.next=d;if(k==='5'&&game.over)start();return}
 clearTimeout(timer);dial=(dial+k).slice(-12);typing()}
 $('flip').onclick=()=>{ac();const o=$('ph').classList.contains('shut');open(o);if(o)home()};
 $('sms').onclick=sms;$('ring').onclick=()=>{ac();tn=(tn+1)%3;open(true);stop();dial='';say2('♫ 铃声 '+(tn+1));play()};
 [...'123456789*0#'].forEach(k=>{const b=mk('<button></button>');b.textContent=k;b.onclick=()=>press(k);$('keys').append(b)});
 const fn=(t,f)=>{const b=mk('<button style="background:#c9b6f2;font-size:14px"></button>');b.textContent=t;b.onclick=f;$('keys').append(b)};
-fn('拨打',call);fn('删除',()=>{ac();open(true);if(game||T){home();return}clearTimeout(timer);dial=dial.slice(0,-1);typing()});fn('主页',()=>{ac();open(true);home()});
-$('flip').parentNode.append(mk('<button id="snake">玩贪吃小猫</button>'));$('snake').onclick=start;
+fn('拨打',call);fn('删除',()=>{ac();open(true);if(game||T||menu){home();return}clearTimeout(timer);dial=dial.slice(0,-1);typing()});fn('主页',()=>{ac();open(true);home()});
+$('flip').parentNode.append(mk('<button id="games">🎮 小游戏</button>'));$('games').onclick=gamesMenu;
 $('p4').append(mk('<p style="margin:10px auto 0">游戏里用 2 4 6 8 控制方向。电话是假装打的哦。</p>'));
 addEventListener('keydown',e=>{if(mode!==4)return;const k={ArrowUp:'2',ArrowDown:'8',ArrowLeft:'4',ArrowRight:'6'}[e.key];if(k&&(game||T)){e.preventDefault();press(k)}});
 /* 翻盖手机外壳装饰和俄罗斯方块 */
@@ -437,8 +437,65 @@ function paint(){tg.clearRect(0,0,100,160);const cell=(x,y,c)=>{tg.fillStyle=c;t
 function down(){const p=T.p;if(fits(p.m,p.x,p.y+1)){p.y++;return true}p.m.forEach((r,j)=>r.forEach((v,i)=>{if(v)T.b[p.y+j][p.x+i]=p.c}));const left=T.b.filter(r=>!r.every(Boolean)),n=16-left.length;if(n){T.n+=n;ding()}else tone(300,.06,.06,'square');T.b=[...Array.from({length:n},()=>Array(8).fill(0)),...left];spawn();return false}
 function tetris(){ac();open(true);stop();dial='';scr.hidden=true;tcv.hidden=false;T={b:Array.from({length:16},()=>Array(8).fill(0)),n:0,over:false};spawn();let k=0;T.id=setInterval(()=>{if(mode!==4||T.over)return;if(++k>=Math.max(7,15-(T.n/6|0))){k=0;down()}paint()},70);paint()}
 function tkey(k){if(T.over){if(k==='5')tetris();return}const p=T.p;if(k==='4'&&fits(p.m,p.x-1,p.y))p.x--;if(k==='6'&&fits(p.m,p.x+1,p.y))p.x++;if(k==='8')down();if(k==='0')while(down());if(k==='2'||k==='5'){const m=p.m[0].map((_,i)=>p.m.map(r=>r[i]).reverse());for(const d of[0,-1,1,-2])if(fits(m,p.x+d,p.y)){p.m=m;p.x+=d;break}}paint()}
-$('snake').after(mk('<button id="tet">俄罗斯方块</button>'));$('tet').onclick=tetris;
-$('p4').lastChild.textContent='贪吃小猫：2468 控制方向。方块：4 6 左右，2 或 5 旋转，8 下移，0 直接落下。';
+
+$('p4').lastChild.textContent='点“🎮 小游戏”选游戏。贪吃小猫：2468 控制方向。方块：4 6 左右，2 或 5 旋转，8 下移，0 直接落下。抓小鱼：按 1–9 或直接点洞。接星星：4 6 或点左右。';
+/* 小游戏：游戏菜单 + 抓小鱼 + 接星星 */
+document.head.append(mk('<style>.gmi{display:block;width:100%;margin:4px 0;padding:6px 8px;text-align:left;font-size:15px;background:#fff;border:2px solid #4b2f45;border-radius:8px;box-shadow:0 2px 0 #4b2f45;color:#4b2f45}.gmi:active{transform:translateY(2px);box-shadow:none}</style>'));
+const BEST=(()=>{try{return JSON.parse(localStorage.getItem('flipBest')||'{}')||{}}catch(e){return{}}})(),saveBest=()=>{try{localStorage.setItem('flipBest',JSON.stringify(BEST))}catch(e){}},rr=n=>Math.random()*n|0;
+pad.style.touchAction='none';
+const cnv=e=>{const r=pad.getBoundingClientRect(),s=Math.min(r.width/100,r.height/80);return[(e.clientX-r.left-(r.width-100*s)/2)/s,(e.clientY-r.top-(r.height-80*s)/2)/s]};
+pad.addEventListener('pointerdown',e=>{if(game&&game.tap){ac();e.preventDefault();game.tap(...cnv(e))}});
+pad.addEventListener('pointermove',e=>{if(game&&game.drag&&e.buttons)game.drag(...cnv(e))});
+function gamesMenu(){ac();open(true);stop();dial='';menu=true;scr.innerHTML='<div style="font-weight:bold;margin-bottom:6px">🎮 小游戏</div>'+[['1','贪吃小猫'],['2','俄罗斯方块'],['3','抓小鱼'],['4','接星星']].map(a=>'<button class="gmi" data-k="'+a[0]+'">'+a[0]+'　'+a[1]+'</button>').join('')+'<div style="font-size:12px;margin-top:4px">按数字键，或直接点一下</div>'}
+scr.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.gmi');if(b&&menu)press(b.dataset.k)});
+function fish(){ac();open(true);stop();dial='';scr.hidden=true;pad.hidden=false;
+ const G=game={s:0,t:300,cur:-1,ttl:0,gap:6,bad:false,over:false,last:-1},best=()=>BEST.fish||0;
+ const draw=()=>{pg2.clearRect(0,0,100,80);pg2.fillStyle='#27402a';pg2.font='10px Pix';pg2.textAlign='left';pg2.fillText('鱼干 '+G.s,2,10);pg2.textAlign='center';pg2.fillText(Math.ceil(G.t/10)+'秒',50,10);pg2.textAlign='right';pg2.fillText('最高 '+best(),98,10);pg2.textAlign='left';
+  for(let i=0;i<9;i++){const cx=(i%3)*33+16,cy=(i/3|0)*22+26;
+   pg2.fillStyle='#8fb28a';pg2.beginPath();pg2.ellipse(cx,cy+2,12,4,0,0,7);pg2.fill();pg2.fillStyle='#27402a';pg2.font='7px Pix';pg2.fillText(i+1,cx-2,cy+4);
+   if(i===G.cur){if(G.bad){pg2.fillStyle='#8a5ad0';pg2.fillRect(cx-5,cy-9,10,8);pg2.fillRect(cx-7,cy-7,14,4);pg2.fillRect(cx-1,cy-11,2,12)}else{pg2.fillStyle='#e8913c';pg2.fillRect(cx-5,cy-8,10,6);pg2.fillRect(cx-8,cy-7,3,4);pg2.fillRect(cx-9,cy-9,2,8);pg2.fillStyle='#fff';pg2.fillRect(cx+2,cy-7,2,2);pg2.fillStyle='#27402a';pg2.fillRect(cx+3,cy-6,1,1)}}}
+  pg2.font='10px Pix';if(G.over){pg2.fillStyle='rgba(223,243,216,.93)';pg2.fillRect(10,28,80,30);pg2.fillStyle='#27402a';pg2.textAlign='center';pg2.fillText('时间到！'+G.s+' 条',50,42);pg2.fillText('按5或点一下重来',50,54);pg2.textAlign='left'}};
+ G.id=setInterval(()=>{if(mode!==4||G.over)return;G.t--;
+  if(G.t<=0){G.over=true;clearInterval(G.id);if(G.s>best()){BEST.fish=G.s;saveBest()}tone(523,.3,.1,'triangle');draw();return}
+  if(G.cur>=0){if(--G.ttl<=0){G.cur=-1;G.gap=2+rr(4)}}
+  else if(--G.gap<=0){let h;do{h=rr(9)}while(h===G.last);G.last=h;G.cur=h;G.bad=Math.random()<.15;G.ttl=Math.max(5,12-(G.s/6|0))}
+  draw()},100);
+ const hit=i=>{if(G.over)return;if(i!==G.cur){tone(220,.05,.05,'square');return}
+  if(G.bad){G.s=Math.max(0,G.s-2);tone(160,.2,.1,'square',90)}else{G.s++;tone(1100+Math.min(G.s,20)*25,.08,.09,'square')}G.cur=-1;G.gap=1+rr(3);draw()};
+ G.key=k=>{if(G.over){if(k==='5')fish();return}if(k>='1'&&k<='9')hit(+k-1)};
+ G.tap=(x,y)=>{if(G.over){fish();return}if(y<15)return;hit(Math.max(0,Math.min(2,x/33|0))+3*Math.max(0,Math.min(2,((y-15)/22)|0)))};
+ draw()}
+function stars(){ac();open(true);stop();dial='';scr.hidden=true;pad.hidden=false;
+ const G=game={s:0,l:3,bx:42,tx:42,a:[],n:0,over:false},best=()=>BEST.star||0,cl=v=>Math.max(0,Math.min(84,v));
+ const star=(x,y,c)=>{pg2.fillStyle=c;pg2.fillRect(x+2,y,1,5);pg2.fillRect(x,y+2,5,1);pg2.fillRect(x+1,y+1,3,3)};
+ const draw=()=>{pg2.clearRect(0,0,100,80);pg2.fillStyle='#27402a';pg2.font='10px Pix';pg2.textAlign='left';pg2.fillText('星星 '+G.s,2,10);pg2.textAlign='center';pg2.fillText('命 '+G.l,50,10);pg2.textAlign='right';pg2.fillText('最高 '+best(),98,10);pg2.textAlign='left';
+  G.a.forEach(o=>star(o.x,o.y,o.g?'#ff6fa8':'#f5b83d'));pg2.fillStyle='#a8683a';pg2.fillRect(G.bx,72,16,7);pg2.fillStyle='#d99a62';pg2.fillRect(G.bx-1,71,18,2);
+  if(G.over){pg2.fillStyle='rgba(223,243,216,.93)';pg2.fillRect(10,28,80,30);pg2.fillStyle='#27402a';pg2.textAlign='center';pg2.fillText('接到 '+G.s+' 颗',50,42);pg2.fillText('按5或点一下重来',50,54);pg2.textAlign='left'}};
+ G.id=setInterval(()=>{if(mode!==4||G.over)return;G.bx=cl(G.bx+Math.max(-5,Math.min(5,G.tx-G.bx)));
+  if(--G.n<=0){G.n=Math.max(8,18-(G.s/3|0))+rr(6);G.a.push({x:rr(90),y:12,v:1+Math.min(1.6,G.s*.04)+Math.random()*.5,g:Math.random()<.12})}
+  G.a=G.a.filter(o=>{o.y+=o.v;if(o.y+5>=72&&o.y<=78&&o.x+5>=G.bx&&o.x<=G.bx+16){G.s+=o.g?3:1;tone(o.g?1568:1175,.08,.09,'square');return false}
+   if(o.y>80){if(!o.g){G.l--;tone(200,.15,.1,'square',120)}return false}return true});
+  if(G.l<=0){G.over=true;clearInterval(G.id);if(G.s>best()){BEST.star=G.s;saveBest()}tone(330,.3,.1,'triangle',160)}
+  draw()},50);
+ G.key=k=>{if(G.over){if(k==='5')stars();return}if('147'.includes(k))G.tx=cl(G.bx-14);if('369'.includes(k))G.tx=cl(G.bx+14)};
+ G.tap=x=>{if(G.over){stars();return}G.tx=cl(x-8)};G.drag=x=>{if(!G.over)G.tx=cl(x-8)};
+ draw()}
+/* 短信连载 + 隐藏号码 */
+const STORY=['小橘猫在窗边捡到一个会发光的小纸团，打开一看，上面写着：想看星星的话，今晚别睡太早。','夜里，小橘猫背上小书包出发了。路灯弯下腰问它：你要去哪儿？它说：去找一颗最亮的星星。','路过旧电话亭时，听筒自己响了：想听来自过去的话，就拨 1999 吧。不过，只有认真写过日记的人才接得通。','小橘猫走累了，在河边遇见一条会说话的小鱼：想过河，先给我讲一件今天最开心的小事。','过了河是一间时光邮局，老鸽子说：信箱 2046 里存着给你的语音，不过要先攒够专注的分钟才能打开。','夜越来越深，小橘猫有点想家。月亮悄悄说：想听我讲故事，就在深夜拨 0000，我在值班。','终于，小橘猫爬上最高的屋顶，可星星一颗也没有，云把它们藏起来了。它没有哭，只是安静地等。','天快亮时，云散了，星星一颗一颗亮起来。小橘猫笑了：原来最亮的那颗，是一直陪着它的你。听说星星管理员的号码是 9527，去问问他吧。'];
+const SKEY='pixelStory.v1';let sv={i:0,d:''};try{sv=Object.assign(sv,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
+const ymd2=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const badge=()=>{$('sms').textContent=(sv.d!==ymd2()&&sv.i<STORY.length)?'收短信 ●':'收短信'};
+function nextSms(){const t=ymd2();
+ if(sv.d!==t&&sv.i<STORY.length){const c=STORY[sv.i++];sv.d=t;try{localStorage.setItem(SKEY,JSON.stringify(sv))}catch(e){}badge();return '📖《小橘猫的星星信》第 '+sv.i+'/'+STORY.length+' 话\n\n'+c}
+ return (sv.i<STORY.length?'（今天的连载已送达，明天再来～）':'（连载已完结，试着拨 9527）')+'\n\n'+pickR(SMS,'s')}
+badge();setInterval(badge,60000);
+const HID={'1999':{n:'来自 2000 年的你',ok:s=>s.diary>=3,tip:'写满 3 篇日记后再试。',l:['喂？是你吗？我在 2000 年的跨年夜给你打电话。','别担心将来，你会遇到很多温柔的人。','你现在的样子，是我以前最想成为的样子。','谢谢你一直照顾我。挂啦，新年快乐。']},
+'2046':{n:'时光信箱',ok:s=>s.studyMin>=60,tip:'累计专注满 60 分钟后再试。',l:['您有一封来自未来的语音信箱。','滴——别怕，你现在做的每一分钟，都会变成礼物。','滴——记得休息，眼睛也会谢谢你。','信箱已满，下次再听吧。']},
+'0000':{n:'午夜电台',ok:()=>{const h=new Date().getHours();return h>=23||h<5},tip:'只在深夜 23:00 到 5:00 接通。',l:['这里是午夜电台，现在是深夜。','还没睡的你，今晚辛苦了。','给你放一首只有夜晚才听得到的歌……','嘘——晚安，明天见。']},
+'9527':{n:'星星管理员',ok:s=>s.story>=8,tip:'听完整个短信连载后再试。',l:['恭喜你，听完了整个连载！','我是星星管理员，负责看管所有愿望。','你的愿望我都登记好了，一颗不少。','去许愿罐看看吧，说不定会有惊喜。']},
+'1010':{n:'小鱼干热线',ok:s=>s.fish>=10,tip:'好像要先在小游戏里抓到 10 条小鱼干。',l:['喵！这里是小鱼干秘密仓库。','听说你抓到了很多小鱼干？','仓库里的鱼干，今天全部送给你！','嘘，别告诉别的小猫。']}};
+Object.keys(HID).forEach(k=>{BOOK[k]=[HID[k].n,HID[k].l]});
+const lockd=n=>{const h=HID[n];return h&&!h.ok(pxStat())?['线路未接通',h.tip]:null};
 /* 5 养小橘猫 */
 const kc=$('kit').getContext('2d'),BOW=['#ff6fa8','#a58af0','#6fb4ee','#f5b83d','#6fcba0'];
 let bw=0,happy=0,eat=0,fed=0,love=0;
@@ -567,7 +624,7 @@ function openBook(){const v=$('veil'),bk=mk('<div class="album-book"><h2></h2><d
 function deck(){const d=$('deck');d.textContent='';const b=mk('<button id="tome"><span class="cvr"><i>✦</i><b>星愿卡册</b><em>♡</em></span><small></small></button>');b.querySelector('small').textContent='已收集 '+got.length+' / '+CARDS.length+'，点我翻开';b.onclick=()=>{ac();noise(.18,.3,1800);openBook()};d.append(b)}
 let casting=0,last=-1;
 function cast(){if(casting||!$('veil').hidden)return;ac();casting=1;$('omsg').textContent='水晶球正在亮起来……';[523,659,784,988,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,.5,.07),i*220));
-setTimeout(()=>{casting=0;let i;do{i=Math.random()*CARDS.length|0}while(i===last);last=i;if(!got.includes(i)){got.push(i);wr('cards',got)}$('omsg').textContent='你抽到了「'+CARDS[i][0]+'」。';ding();deck();if(mode===7)view(i)},1800)}
+setTimeout(()=>{casting=0;let i;do{i=Math.random()*CARDS.length|0}while(i===last);last=i;if(!got.includes(i)){got.push(i);wr('cards',got)}$('omsg').textContent='你抽到了「'+CARDS[i][0]+'」。';fortune();ding();deck();if(mode===7)view(i)},1800)}
 $('draw').onclick=cast;$('orb').onclick=cast;$('d7').addEventListener('click',deck);deck();
 const o=$('orb').getContext('2d');
 (function orb(){requestAnimationFrame(orb);if(mode!==7)return;const t=Date.now()/1000,sp=casting?3.5:1,circ=(a,b,r,f)=>{o.fillStyle=f;o.beginPath();o.arc(a,b,r,0,7);o.fill()},rad=(a,b,r0,r1,...s)=>{const q=o.createRadialGradient(a,b,r0,240,225,r1);s.forEach((c,k)=>q.addColorStop(k/(s.length-1),c));return q};
@@ -696,6 +753,8 @@ tab(0);
 #p8 #dyshell{position:absolute;top:6px;right:16px;padding:0 5px;height:22px;font-size:13px;background:transparent;border:0;box-shadow:none}
 #p8 .dysysm #dymd,#p8 .dysysm #dylay,#p8 .dysysm #dysym{display:none}
 #p8 .dymb button{padding:0 4px}
+#p8 .dyscr.dytypm textarea{background:repeating-linear-gradient(#fbf3de 0 21px,#e6d8b4 21px 22px);color:#2a2418;font:14px/22px 'Courier New','Songti SC',monospace;padding-bottom:56px}
+#p8 .dyscr.dytypm .dytt{background:#e9dcc0}
 #p8 #dybat{cursor:pointer}
 @keyframes dyfl{0%{filter:brightness(1.45)}100%{filter:brightness(1)}}
 #p8 .dyscr.dyfl{animation:dyfl .5s}
@@ -722,7 +781,7 @@ else if(kind==='del')tone(660,.06,.05);
 else if(kind==='save')tone(1320,.25,.12);
 else if(kind==='open')tone(988,.12,.07);
 else if(kind==='mode')tone(880,.08,.06)}catch(e){}};
-const sec=mk('<section id="p8" class="panel" hidden><div id="dyc" class="dycal"><div class="dynav"><button id="dypv" aria-label="上个月">◀</button><b id="dyttl"></b><button id="dytd" class="dytdb">今天</button><button id="dynx" aria-label="下个月">▶</button></div><div class="dyg" id="dywd"></div><div class="dyg" id="dydays" style="margin-top:6px"></div><div class="dytip">表情或 ♥ 表示这天有日记 · 左右滑动换月</div><div class="dytb"><button id="dysr">🔍 搜索</button><button id="dybkp">💾 备份 / 导入</button></div><div id="dytool" hidden></div></div><div id="dyp" hidden><button id="dybk">← 回到日历</button><div class="dyph" id="dyph"><div class="dyspk"></div><button id="dyshell" aria-label="换外壳">🎨</button><div class="dyscr"><div class="dysb"><span><span class="dysig"><i style="height:3px"></i><i style="height:5px"></i><i style="height:7px"></i><i style="height:10px"></i></span>PIXEL-NET</span><span id="dyclk">00:00</span><span class="dybat" id="dybat"><span class="c"><i></i><i></i><i></i><i></i></span><span class="n"></span><span id="dypct" style="margin-left:3px"></span></span></div><div class="dytt"><span>✉ DIARY</span><button id="dymood" aria-label="心情">心情＋</button><span id="dydt"></span></div><textarea id="dyta" inputmode="none" maxlength="600" placeholder="今天发生了什么呢…"></textarea><div class="dycp" id="dycp"></div><div class="dymb"><button id="dymd">中</button><button id="dylay">九宫格</button><button id="dysym">符号</button><button id="dysys">手机键盘</button><span class="sp" id="dymsg"></span></div></div><div id="dypad"></div></div></div></section>');
+const sec=mk('<section id="p8" class="panel" hidden><div id="dyc" class="dycal"><div class="dynav"><button id="dypv" aria-label="上个月">◀</button><b id="dyttl"></b><button id="dytd" class="dytdb">今天</button><button id="dynx" aria-label="下个月">▶</button></div><div class="dyg" id="dywd"></div><div class="dyg" id="dydays" style="margin-top:6px"></div><div class="dytip">表情或 ♥ 表示这天有日记 · 左右滑动换月</div><div class="dytb"><button id="dysr">🔍 搜索</button><button id="dybkp">💾 备份 / 导入</button></div><div id="dytool" hidden></div></div><div id="dyp" hidden><button id="dybk">← 回到日历</button><div class="dyph" id="dyph"><div class="dyspk"></div><button id="dyshell" aria-label="换外壳">🎨</button><div class="dyscr"><div class="dysb"><span><span class="dysig"><i style="height:3px"></i><i style="height:5px"></i><i style="height:7px"></i><i style="height:10px"></i></span>PIXEL-NET</span><span id="dyclk">00:00</span><span class="dybat" id="dybat"><span class="c"><i></i><i></i><i></i><i></i></span><span class="n"></span><span id="dypct" style="margin-left:3px"></span></span></div><div class="dytt"><button id="dytyp" aria-label="打字机模式">⌨ 打字机</button><button id="dymood" aria-label="心情">心情＋</button><span id="dydt"></span></div><textarea id="dyta" inputmode="none" maxlength="600" placeholder="今天发生了什么呢…"></textarea><div class="dycp" id="dycp"></div><div class="dymb"><button id="dymd">中</button><button id="dylay">九宫格</button><button id="dysym">符号</button><button id="dysys">手机键盘</button><span class="sp" id="dymsg"></span></div></div><div id="dypad"></div></div></div></section>');
 $('p1').parentNode.append(sec);
 const b=mk('<button><i></i><span></span></button>');b.id='d8';b.firstChild.textContent='📅';b.lastChild.textContent='日历日记';
 b.onclick=()=>{ac();tone(988,.12,.07);tab(8)};$('desk').append(b);
@@ -747,7 +806,7 @@ q('dynx').onclick=()=>{M++;if(M>11){M=0;Y++}drawCal()};
 let batt=78;
 function status(){const t=new Date();q('dyclk').textContent=pad(t.getHours())+':'+pad(t.getMinutes());
   const on=Math.ceil(batt/25);q('dybat').querySelectorAll('.c i').forEach((x,i)=>x.className=i<on?'':'off');
-  q('dypct').textContent=batt+'%';q('dybat').classList.toggle('low',batt<=20);if(batt===20||batt===10){msg('⚠ 电量不足 '+batt+'%');try{tone(440,.2,.08,'square')}catch(e){}}}
+  q('dypct').textContent=batt+'%';q('dybat').classList.toggle('low',batt<=20);if(batt===20||batt===10)msg('⚠ 电量不足 '+batt+'%');}
 setInterval(()=>{if(batt>1)batt--;status()},20000);setInterval(status,10000);status();
 
 /* 日记 */
@@ -800,7 +859,7 @@ function rcand(){
 }
 q('dycp').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();
   if(b.dataset.i!==undefined)pick(+b.dataset.i);else if(b.dataset.y!==undefined){put(SY[+b.dataset.y]);fx('key','a')}});
-function put(s,rep){ta.focus();const e=ta.selectionEnd,st=rep?Math.max(0,e-1):ta.selectionStart;ta.setRangeText(s,st,e,'end');save(true);msg(ta.value.length+'/600')}
+function put(s,rep){ta.focus();const e=ta.selectionEnd,st=rep?Math.max(0,e-1):ta.selectionStart;ta.setRangeText(s,st,e,'end');save(true);msg(ta.value.length+'/600');if(typeOn)typeFx(s)}
 function pick(i){const c=cands[i];if(!c)return;put(c.t);learn[c.t]=(learn[c.t]||0)+1;
   try{localStorage.setItem('pixelDiary.learn',JSON.stringify(learn))}catch(e){}
   buf=buf.slice(c.n);sel=0;fx('pick');rcand()}
@@ -887,6 +946,14 @@ let shi=0;try{shi=(+localStorage.getItem('pixelDiary.shell')||0)%SH.length}catch
 const applyShell=()=>{q('dyph').style.background='linear-gradient(145deg,'+SH[shi][0]+','+SH[shi][1]+')'};
 q('dyshell').onclick=()=>{shi=(shi+1)%SH.length;try{localStorage.setItem('pixelDiary.shell',shi)}catch(e){}applyShell();fx('mode')};applyShell();
 q('dybat').onclick=()=>{batt=100;status();msg('⚡ 已充满');fx('save')};
+/* 打字机模式 */
+let typeOn=false;try{typeOn=localStorage.getItem('pixelDiary.type')==='1'}catch(e){}
+function typeFx(s){try{if(String(s).includes('\n')){tone(1760,.4,.09,'sine');noise(.06,.3,2500)}else{noise(.035,.5,4200);tone(190+(Math.random()*60|0),.05,.08,'square',90)}
+ ta.scrollTop=ta.scrollHeight;ta.style.transform='translateY(1px)';setTimeout(()=>{ta.style.transform=''},50)}catch(e){}}
+function applyType(){document.querySelector('#p8 .dyscr').classList.toggle('dytypm',typeOn);q('dytyp').textContent=typeOn?'⌨ 打字机 ✓':'⌨ 打字机'}
+q('dytyp').onclick=()=>{typeOn=!typeOn;try{localStorage.setItem('pixelDiary.type',typeOn?'1':'0')}catch(e){}applyType();fx('mode');msg(typeOn?'打字机模式 ✓':'已关闭打字机')};
+ta.addEventListener('input',e=>{if(typeOn&&sys)typeFx(e.inputType==='insertLineBreak'||(e.data||'').includes('\n')?'\n':'a')});
+applyType();
 /* 接入原来的页面切换 */
 const prev=tab;
 tab=n=>{prev(n);const on=n===8;sec.hidden=!on;if(!on&&cur)closeDiary()};
@@ -1000,4 +1067,104 @@ stats();draw();q('stmSay').textContent='准备好了就按开始吧 ♡';
 window.requestAnimationFrame=cb=>{if(pr){q.push(cb);return 0}return raf(cb)};
 addEventListener('beforeprint',()=>{pr=true});
 addEventListener('afterprint',()=>{pr=false;const l=q;q=[];l.forEach(cb=>raf(cb))});})();</script>
+<style>
+#p0 #desk{display:none}#p0.rmicons #desk{display:grid}#p0.rmicons #rmWrap #room{display:none}
+#rmWrap{margin:0 auto 10px;max-width:480px}
+#room{position:relative;border:3px solid #4b2f45;border-radius:12px;overflow:hidden;box-shadow:0 4px 0 #c9b6f2;background:#f6d6e6}
+#room canvas{display:block;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;aspect-ratio:4/3!important;object-fit:fill!important;image-rendering:pixelated}
+#room .rmH{position:absolute;background:none;border:0;box-shadow:none;border-radius:6px;padding:0;margin:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#room .rmH:active{background:rgba(255,255,255,.35)}
+#room .rmH span{position:absolute;left:50%;top:100%;transform:translate(-50%,-2px);font:10px Pix,"PingFang SC","Microsoft YaHei",sans-serif;background:rgba(255,250,255,.92);border:1.5px solid #4b2f45;border-radius:6px;padding:0 4px;white-space:nowrap;color:#4b2f45;pointer-events:none}
+#rmCap{text-align:center;font-size:13px;color:#6d4565;margin:8px 0 4px}
+#rmBar{display:flex;gap:8px;justify-content:center}#rmBar button{font-size:13px;padding:5px 10px}
+#rmList{margin:8px auto 0;background:#fffaff;border:2px solid #4b2f45;border-radius:10px;padding:8px 10px;font-size:13px;text-align:left;line-height:1.7;color:#4b2f45}
+#ofort{margin:8px auto 0;max-width:420px;background:#fffaff;border:2px solid #4b2f45;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.6;color:#4b2f45;text-align:center}
+#ofort i{display:inline-block;width:12px;height:12px;border:2px solid #4b2f45;vertical-align:-2px;margin-right:4px}
+</style>
+<script>
+(()=>{
+const pad2=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+window.pxStat=function(){const j=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}};
+ const dy=j('pixelDiary.v1',{}),mo=j('pixelDiary.mood',{}),st=j('pixelStudy.v1',{days:{}}),fb=j('flipBest',{}),sv=j('pixelStory.v1',{i:0}),days=Object.values(st.days||{});
+ return{diary:Object.values(dy).filter(v=>typeof v==='string'&&v.trim()).length,moods:mo,studyMin:days.reduce((a,d)=>a+(d.min||0),0),studyN:days.reduce((a,d)=>a+(d.n||0),0),studyDays:st.days||{},fish:fb.fish||0,star:fb.star||0,story:sv.i||0}};
+/* 水晶球：今日幸运色 */
+const of=document.createElement('div');of.id='ofort';of.textContent='抽一张牌，水晶球会告诉你今天的幸运色 ✦';$('omsg').after(of);
+window.fortune=function(){const s=pxStat(),k=new Date(),key=ymd(k),mo=s.moods[key],tm=(s.studyDays[key]||{}).min||0;
+ const C={'😊':['柠檬黄','#ffe066'],'🥰':['樱花粉','#ffa8cf'],'😌':['薄荷绿','#9fe3c0'],'😢':['天空蓝','#9ec9ff'],'😠':['奶油白','#fff6e0'],'😴':['薰衣草紫','#c9b6f2']},all=Object.values(C),c=C[mo]||all[(k.getDate()+k.getMonth())%all.length];
+ const line=tm>=60?'今天你专注了 '+tm+' 分钟，水晶球说：星星在为你排队。':tm>0?'今天已经学了 '+tm+' 分钟，水晶球说：一点点也在发光。':mo?'你今天的心情是 '+mo+'，水晶球轻轻点了点头。':'今天还没写日记也没学习，水晶球说：先喝口水，慢慢来就好。';
+ of.innerHTML='<i style="background:'+c[1]+'"></i>今日幸运色：<b>'+c[0]+'</b><br>'+line};
+/* 像素房间 */
+const W=192,H=144,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},OL='#7b4b5a';
+const O=(x,y,w,h,c,hl)=>{R(x,y,w,h,OL);R(x+1,y+1,w-2,h-2,c);if(hl)R(x+1,y+1,w-2,1,hl)};
+const ell=(cx,cy,rx,ry,c)=>{for(let dy=-ry;dy<=ry;dy++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-dy*dy/(ry*ry+.01))));R(cx-w,cy+dy,2*w+1,1,c)}},disc=(cx,cy,r,c)=>ell(cx,cy,r,r,c);
+const SP=(x,y,rows,pal)=>rows.forEach((r,j)=>{for(let i=0;i<r.length;i++){const c=pal[r[i]];if(c)R(x+i,y+j,1,1,c)}});
+const UNL=[['plant','绿植','写 1 篇日记',s=>s.diary>=1],['lamp','台灯','完成 1 次学习计时',s=>s.studyN>=1],['poster','海报','写 3 篇日记',s=>s.diary>=3],['books','书','累计专注 60 分钟',s=>s.studyMin>=60],['lights','星星灯串','写 7 篇日记',s=>s.diary>=7],['tank','小鱼缸','抓小鱼得到 10 分',s=>s.fish>=10]];
+const HS=[[1,'许愿罐',120,20,18,24],[6,'拍立得',140,26,24,18],[8,'日记',86,16,26,34],[2,'打字机',116,56,30,24],[3,'聊天',144,54,28,26],[9,'计时',170,62,16,18],[4,'手机',30,76,26,22],[5,'小橘猫',56,80,28,38],[7,'水晶球',146,98,28,30]];
+const rose=(x,y)=>{R(x,y,5,5,'#e5738f');R(x+1,y+1,3,3,'#f4a6bb');R(x+2,y+2,1,1,'#e5738f');R(x-2,y+5,3,1,'#9acb8f');R(x+4,y+5,3,1,'#9acb8f');R(x+2,y+5,1,2,'#9acb8f')};
+const bg=document.createElement('canvas');bg.width=W;bg.height=H;let bgOK=false;
+function ensureBG(){if(bgOK)return;R(0,0,W,88,'#fce6ec');for(let x=0;x<W;x++)if(x%8<3)R(x,10,1,70,'#f8d3df');
+ for(let gy=0;gy<3;gy++)for(let gx=0;gx<7;gx++)rose(gx*30+(gy%2)*15+6,gy*26+16);
+ R(0,0,W,9,'#efb6c9');for(let x=2;x<W;x+=6){R(x,3,3,1,'#fde9f0');R(x+1,2,1,3,'#fde9f0')}R(0,9,W,1,'#d68ea8');
+ R(0,80,W,1,'#fff2f6');R(0,81,W,3,'#f2b6c8');R(0,84,W,1,'#d68ea8');R(0,85,W,3,'#f6cad8');
+ for(let y=88;y<H;y++)for(let x=0;x<W;x++){const a=((x+y)/10|0)+((x-y+200)/10|0);R(x,y,1,1,a%2?'#c9bfe8':'#d8d0f0')}
+ R(0,88,W,2,'#a99dd3');bg.getContext('2d').drawImage(cv,0,0);bgOK=true}
+function win(m){const sk=m==='day'?'#bfe3ff':m==='dusk'?'#ffb995':'#232a5e';O(24,14,46,50,'#e6bfd0');R(27,17,40,44,sk);
+ if(m==='day'){R(31,24,12,4,'#fff');R(35,22,10,3,'#fff');R(52,22,7,7,'#ffe58a');R(27,50,40,11,'#c8ecc4')}
+ if(m==='dusk'){R(27,44,40,17,'#f4929a');R(50,36,9,9,'#ffd98a')}
+ if(m==='night'){disc(54,26,6,'#fff0b8');disc(57,24,5,sk);[[31,22],[38,32],[44,24],[33,44],[60,40],[40,50],[62,52]].forEach(q=>R(q[0],q[1],1,1,'#fff'))}
+ R(46,17,2,44,'#e6bfd0');R(27,38,40,2,'#e6bfd0');O(20,64,54,4,'#ecc6d4','#fff0f5')}
+function curtains(){[13,63].forEach(x=>{O(x,12,18,52,'#fff4ef','#fff');for(let i=4;i<17;i+=5)R(x+i,14,1,48,'#f0d9d6');R(x+1,40,16,4,'#f6a9c3');R(x+5,37,8,9,'#ec86ab');R(x+7,40,4,3,'#fff')});O(10,8,72,4,'#c996ab','#f0c6d6')}
+function drawRoom(){ensureBG();const h=new Date().getHours(),m=h>=6&&h<17?'day':h>=17&&h<19?'dusk':'night',S=pxStat(),U={};UNL.forEach(u=>{U[u[0]]=u[3](S)});
+ g.drawImage(bg,0,0);win(m);curtains();
+ if(U.lights){R(0,10,W,1,OL);for(let x=6;x<W;x+=10){R(x,11,1,2,OL);R(x-1,13,3,3,['#ff6fa8','#ffd34d','#7ad0ff','#8fe3a8'][(x/10|0)%4])}}
+ O(88,20,22,28,'#fffaf5');R(89,21,20,6,'#f08aaa');R(92,17,2,5,OL);R(104,17,2,5,OL);for(let i=0;i<9;i++)R(92+(i%3)*6,30+(i/3|0)*5,3,3,i===4?'#f08aaa':'#e6d6f2');
+ if(U.poster){O(146,4,20,20,'#c9b6f2','#e3d6ff');SP(152,9,['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],{r:'#fff'});R(149,7,1,1,'#fff');R(162,19,1,1,'#fff')}
+ O(170,8,16,16,'#fff4ef');SP(174,12,['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],{r:'#ff7a9c'});
+ O(116,42,66,4,'#d7a38c','#f1c9b8');R(120,46,3,5,'#b98066');R(174,46,3,5,'#b98066');
+ O(122,26,14,16,'#e8f6ff','#fff');O(123,22,12,5,'#e7a7c9');R(128,32,3,3,'#ffd34d');R(129,31,1,5,'#ffd34d');R(125,37,1,1,'#ff9fc2');R(133,34,1,1,'#ff9fc2');
+ O(142,30,20,12,'#f7a8c4','#fff');O(145,27,6,4,'#fff3c4');disc(152,37,5,OL);disc(152,37,4,'#8fd0ff');disc(152,37,2,'#fff');
+ if(U.books){O(166,28,5,14,'#e5738f');O(171,30,5,12,'#7fb3ee');O(176,26,5,16,'#f5c04a')}
+ O(112,78,76,5,'#f3a9c2','#ffd1e0');O(114,83,5,28,'#e58fae');O(166,83,20,28,'#ef9db9','#f9bdd0');R(172,89,8,2,'#fff0f5');R(172,99,8,2,'#fff0f5');R(175,92,2,2,OL);R(175,102,2,2,OL);
+ O(120,66,24,12,'#9fb3e0','#c5d3f2');O(125,58,14,10,'#fffdf7');R(127,61,10,1,'#c9c0cf');R(127,64,7,1,'#c9c0cf');R(123,72,18,3,'#e8eefc');R(118,64,4,3,OL);
+ O(146,56,24,18,'#f7b6cd','#ffd6e4');R(148,58,20,12,'#a8e6cf');R(151,61,9,4,'#fff');R(153,65,2,2,'#fff');R(155,74,6,4,'#e58fae');
+ O(172,68,12,10,'#ffd1a8');R(174,70,8,6,'#fff');R(177,71,1,3,OL);R(177,73,2,1,OL);R(172,65,3,3,'#f08aaa');R(181,65,3,3,'#f08aaa');
+ if(U.lamp){O(110,54,14,8,'#ffd98a','#fff3c4');R(116,62,2,16,OL);R(113,76,8,2,OL)}
+ ell(42,98,15,5,OL);ell(42,97,14,4,'#d6c8f2');R(40,102,4,12,OL);R(41,102,2,12,'#bfb0e6');ell(42,115,9,2,OL);ell(42,114,8,1,'#bfb0e6');
+ R(44,76,2,5,OL);O(37,80,11,16,'#f9a8c6','#ffd1e0');R(39,82,7,6,'#b7e4c7');for(let i=0;i<6;i++)R(39+(i%3)*2+(i%3),90+(i/3|0)*2,2,1,'#e66f9a');
+ if(U.plant){O(6,108,16,12,'#e2896f','#f4b09a');R(4,106,20,3,'#c76d58');R(10,97,2,10,'#6fae6f');R(16,95,2,12,'#6fae6f');R(6,100,4,2,'#9acb8f');R(18,99,4,2,'#9acb8f');disc(11,95,4,'#e5738f');disc(11,95,2,'#f4a6bb');disc(17,92,4,'#e5738f');disc(17,92,2,'#f4a6bb')}
+ if(U.tank){O(4,124,30,18,'#cfeeff');R(5,130,28,11,'#9fd7f5');R(10,134,5,3,'#ff9a3c');R(15,133,2,5,'#ff9a3c');R(11,134,1,1,OL);R(26,128,2,12,'#6fae6f');R(22,131,1,1,'#fff');R(23,128,1,1,'#fff')}
+ ell(94,122,40,14,'#f3a5c4');ell(94,122,36,11,'#f9c9dc');ell(94,122,28,8,'#fbd9e6');for(let a=0;a<6.28;a+=.28)R(Math.round(94+38*Math.cos(a)),Math.round(122+13*Math.sin(a)),2,2,'#f3a5c4');
+ ell(96,104,19,6,OL);ell(96,103,18,5,'#cfc2f2');R(83,108,3,12,OL);R(94,109,4,13,OL);R(107,108,3,12,OL);R(84,108,1,11,'#b6a6e4');R(95,109,2,12,'#b6a6e4');R(108,108,1,11,'#b6a6e4');
+ ell(96,100,9,2,'#fff');O(90,91,12,9,'#f9c0d3');R(91,92,10,3,'#fff0f5');R(94,88,4,4,'#e5486a');R(95,87,2,1,'#6fae6f');
+ O(80,97,8,5,'#fff');R(81,98,6,1,'#9a6b50');O(106,97,8,5,'#c8ecd4');R(107,98,6,1,'#8fc9a3');
+ ell(66,119,10,4,OL);ell(66,118,9,3,'#cfc2f2');
+ SP(58,97,["..oo........oo..",".oPPo......oPPo.",".oPOOoooooooOPo.",".oOOOOOOOOOOOOo.","oOOOOOOOOOOOOOOo","oOOkOOOOOOOOkOOo","oOkOkOOOOOOkOkOo","oOPPOOOLLOOOPPOo","oOOOOOOLPLOOOOOo",".oOOOOOLLLOOOOo.","..ooOOOOOOOOoo..","..oOOLLLLLLOOo..",".oOOLLLLLLLLOOo.",".oODLLLLLLLLDOo.",".oOOOLLLLLLOOOo.",".ooLLoooooooLLo.","..ooo......ooo.."],{o:OL,O:'#f7b560',D:'#e59a43',L:'#ffe6c0',P:'#ff9bb8',k:'#5a3a4a'});
+ R(74,106,3,9,OL);R(75,107,1,7,'#f7b560');R(72,104,3,3,OL);R(73,105,1,1,'#f7b560');
+ O(59,83,13,10,'#fff');R(64,93,2,2,OL);R(64,92,2,1,'#fff');SP(62,85,['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],{r:'#ff5a7a'});
+ ell(160,126,14,4,OL);ell(160,125,13,3,'#d6c8f2');R(158,129,4,10,OL);R(159,129,2,10,'#bfb0e6');ell(160,140,8,2,OL);ell(160,139,7,1,'#bfb0e6');
+ O(154,116,12,5,'#e8c46a','#fbe39a');disc(160,110,9,OL);disc(160,110,8,'#c8b4ff');disc(158,108,5,'#d9cbff');R(154,105,3,3,'#fff');R(162,115,2,1,'#fff');R(163,107,1,1,'#fff6b0');R(157,113,1,1,'#fff6b0');
+ if(m==='night'){g.fillStyle='rgba(28,24,86,.42)';g.fillRect(0,0,W,H);win(m);curtains();if(U.lamp){g.fillStyle='rgba(255,226,140,.3)';ell(117,58,30,26,'rgba(255,226,140,.18)');O(110,54,14,8,'#ffd98a','#fff3c4')}}
+ else if(m==='dusk'){g.fillStyle='rgba(255,150,110,.13)';g.fillRect(0,0,W,H)}
+ return{m,U}}
+const wrap=document.createElement('div');wrap.id='rmWrap';wrap.innerHTML='<div id="room"></div><div id="rmCap"></div><div id="rmBar"><button id="rmProg"></button><button id="rmTog">切换成图标</button></div><div id="rmList" hidden></div>';
+$('p0').prepend(wrap);const room=$('room');room.append(cv);
+HS.forEach(a=>{const b=document.createElement('button');b.className='rmH';b.setAttribute('aria-label',a[1]);b.dataset.d=a[0];b.style.cssText='left:'+a[2]/W*100+'%;top:'+a[3]/H*100+'%;width:'+a[4]/W*100+'%;height:'+a[5]/H*100+'%';b.innerHTML='<span>'+a[1]+'</span>';b.onclick=()=>$('d'+a[0]).click();room.append(b)});
+const CAP={day:['白天的小屋亮堂堂的，小橘猫在地毯上伸懒腰。','阳光落在地毯上，今天也适合做喜欢的事。'],dusk:['傍晚了，窗外的天变成了橘粉色。','黄昏的小屋，安静又温柔。'],night:['夜深了，小橘猫趴在地毯上打盹。','窗外有星星，屋里很安静，早点休息哦。']};
+const SEEN='pixelRoom.seen';let seen=[];try{seen=JSON.parse(localStorage.getItem(SEEN)||'null')}catch(e){}
+function renderRoom(){const r=drawRoom(),S=pxStat(),done=UNL.filter(u=>r.U[u[0]]);
+ const fresh=seen?done.filter(u=>!seen.includes(u[0])):[];
+ if(seen===null||fresh.length){seen=done.map(u=>u[0]);try{localStorage.setItem(SEEN,JSON.stringify(seen))}catch(e){}}
+ $('rmCap').textContent=fresh.length?'🎉 解锁新家具：'+fresh.map(u=>u[1]).join('、'):CAP[r.m][new Date().getDate()%2];
+ if(fresh.length){try{[784,988,1319].forEach((f,i)=>setTimeout(()=>tone(f,.15,.08,'triangle'),i*110))}catch(e){}}
+ $('rmProg').textContent='🏠 房间成长 '+done.length+'/'+UNL.length;
+ $('rmList').innerHTML=UNL.map(u=>(r.U[u[0]]?'✓ ':'🔒 ')+u[1]+(r.U[u[0]]?'':' · '+u[2])).join('<br>')}
+function pills(){const t=$('d9').lastChild.textContent;room.querySelector('[data-d="9"] span').textContent=t.startsWith('⏳')?t:'计时'}
+$('rmProg').onclick=()=>{$('rmList').hidden=!$('rmList').hidden};
+$('rmTog').onclick=()=>{const on=$('p0').classList.toggle('rmicons');$('rmTog').textContent=on?'切换成房间':'切换成图标'};
+const prevR=tab;tab=n=>{prevR(n);if(n===0)renderRoom()};
+renderRoom();setInterval(()=>{pills()},1000);setInterval(renderRoom,60000);
+})();
+</script>
+
 </body></html>
